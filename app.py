@@ -44,32 +44,75 @@ st.markdown("""
 
 # ---------- Sidebar ----------
 st.sidebar.markdown("## 🎛️ Filters")
+st.sidebar.caption("Change any filter below. All KPIs and charts update automatically.")
 
-cities = sorted(df["City"].dropna().unique())
-weather = sorted(df["Weatherconditions"].dropna().unique())
-traffic = sorted(df["Road_traffic_density"].dropna().unique())
-vehicles = sorted(df["Type_of_vehicle"].dropna().unique())
-
-selected_city = st.sidebar.multiselect("City", cities, default=cities)
-selected_weather = st.sidebar.multiselect(
-    "Weather conditions", weather, default=weather
-)
-selected_traffic = st.sidebar.multiselect(
-    "Road traffic density", traffic, default=traffic
-)
-selected_vehicle = st.sidebar.multiselect(
-    "Type of vehicle", vehicles, default=vehicles
-)
+cities = sorted(df["City"].dropna().unique().tolist())
+weather_options = sorted(df["Weatherconditions"].dropna().unique().tolist())
+traffic_options = sorted(df["Road_traffic_density"].dropna().unique().tolist())
+vehicle_options = sorted(df["Type_of_vehicle"].dropna().unique().tolist())
 
 min_date = df["Order_Date"].min().date()
 max_date = df["Order_Date"].max().date()
-date_range = st.sidebar.date_input(
-    "Order date",
-    value=(min_date, max_date),
-    min_value=min_date,
-    max_value=max_date,
+
+# Keep widget values stable across Streamlit reruns.
+if "filter_reset" not in st.session_state:
+    st.session_state.filter_reset = 0
+
+def reset_filters():
+    st.session_state["city_filter"] = cities
+    st.session_state["weather_filter"] = weather_options
+    st.session_state["traffic_filter"] = traffic_options
+    st.session_state["vehicle_filter"] = vehicle_options
+    st.session_state["date_filter"] = (min_date, max_date)
+    st.session_state.filter_reset += 1
+
+# Initialize filter state once.
+if "city_filter" not in st.session_state:
+    reset_filters()
+
+selected_city = st.sidebar.multiselect(
+    "City",
+    options=cities,
+    key="city_filter",
+    help="Select one or more cities."
 )
 
+selected_weather = st.sidebar.multiselect(
+    "Weather conditions",
+    options=weather_options,
+    key="weather_filter",
+    help="Select one or more weather conditions."
+)
+
+selected_traffic = st.sidebar.multiselect(
+    "Road traffic density",
+    options=traffic_options,
+    key="traffic_filter",
+    help="Select one or more traffic levels."
+)
+
+selected_vehicle = st.sidebar.multiselect(
+    "Type of vehicle",
+    options=vehicle_options,
+    key="vehicle_filter",
+    help="Select one or more vehicle types."
+)
+
+date_range = st.sidebar.date_input(
+    "Order date",
+    key="date_filter",
+    min_value=min_date,
+    max_value=max_date,
+    help="Choose a start and end date."
+)
+
+st.sidebar.button(
+    "🔄 Reset Filters",
+    use_container_width=True,
+    on_click=reset_filters,
+)
+
+# Apply all selected filters together.
 filtered = df[
     df["City"].isin(selected_city)
     & df["Weatherconditions"].isin(selected_weather)
@@ -81,6 +124,14 @@ if isinstance(date_range, (tuple, list)) and len(date_range) == 2:
     filtered = filtered[
         filtered["Order_Date"].dt.date.between(date_range[0], date_range[1])
     ]
+
+st.sidebar.markdown("---")
+st.sidebar.metric("Filtered Orders", f"{len(filtered):,}")
+
+# ---------- Empty filter state ----------
+if filtered.empty:
+    st.warning("⚠️ No records match the selected filters. Please select at least one value in each filter or click **Reset Filters**.")
+    st.stop()
 
 # ---------- Header ----------
 st.markdown("""
