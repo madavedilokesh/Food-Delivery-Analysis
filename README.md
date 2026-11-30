@@ -1,21 +1,19 @@
 # Food Delivery Analytics Dashboard
 
-Interactive Streamlit dashboard built from the cleaned Food Delivery Analytics dataset.
+Interactive Streamlit dashboard for food delivery performance analysis.
+
+## Features
+- Executive KPI overview
+- City, weather and traffic analysis
+- Hourly delivery-time analysis
+- Customer rating and vehicle analysis
+- Festival order mix
+- Correlation heatmap
+- Data quality snapshot
+- Interactive filters
 
 ## Run locally
-
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
-
-The dashboard includes:
-- KPI cards
-- City delivery-time comparison
-- Traffic-density order mix
-- Weather delivery-time comparison
-- Traffic delivery-time comparison
-- Hourly delivery-time trend
-- Festival vs non-festival orders
-- Correlation heatmap
-- Interactive sidebar filters
